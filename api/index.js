@@ -19914,13 +19914,14 @@ var GROUP_OF = {
   CDM: "CDM",
   CB: "CB",
   LB: "FB",
-  RB: "FB"
+  RB: "FB",
+  GK: "GK"
 };
 function mapExternalPosition(raw2, foot) {
   const s = (raw2 ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").trim();
   if (!s) return { ok: false, reason: "unknown" };
   const ok = (positions) => ({ ok: true, positions });
-  if (/keeper|goalie|goleiro|guarda[- ]?redes|portero/.test(s)) return { ok: false, reason: "goalkeeper" };
+  if (/keeper|goalie|goleiro|guarda[- ]?redes|portero/.test(s)) return ok(["GK"]);
   if (/wing[- ]?half|half[- ]?back/.test(s)) return ok(["CM"]);
   if (/lateral|ala\b|carrilero/.test(s) && !/(centre|center)/.test(s)) {
     if (/esquerd|izquierd/.test(s)) return ok(["LB"]);
@@ -20245,8 +20246,9 @@ var TRAIT_IDS = [
   "stamina",
   "aggression"
 ];
+var GK_TRAIT_IDS = ["gkDiving", "gkHandling", "gkKicking", "gkReflexes", "gkPositioning"];
 var traitShape = Object.fromEntries(
-  TRAIT_IDS.map((t) => [t, external_exports.number().min(0).max(100).optional()])
+  [...TRAIT_IDS, ...GK_TRAIT_IDS].map((t) => [t, external_exports.number().min(0).max(100).optional()])
 );
 var PlayerImportSchema = external_exports.object({
   provider: external_exports.string(),
@@ -20292,8 +20294,12 @@ var TEMPLATE_ROWS = {
   CM: [76, 82, 70, 74, 80, 80, 68, 68, 62, 66, 74, 74, 86, 82, 82, 68, 70, 66, 72, 62, 86, 72],
   CDM: [66, 76, 62, 72, 78, 78, 60, 62, 48, 52, 68, 62, 82, 78, 74, 55, 55, 84, 82, 72, 86, 82],
   CB: [52, 66, 52, 66, 78, 76, 58, 64, 32, 36, 58, 42, 70, 70, 58, 40, 40, 90, 86, 86, 76, 82],
-  FB: [72, 74, 76, 74, 76, 70, 82, 84, 48, 56, 62, 56, 76, 70, 68, 80, 66, 76, 70, 60, 88, 70]
+  FB: [72, 74, 76, 74, 76, 70, 82, 84, 48, 56, 62, 56, 76, 70, 68, 80, 66, 76, 70, 60, 88, 70],
+  GK: [20, 32, 70, 58, 84, 70, 52, 54, 15, 15, 58, 15, 56, 64, 52, 15, 18, 22, 72, 70, 42, 38]
 };
+// Heurística do projeto: molde de goleiro e efeito do corpo (por 10 cm acima de 180 cm); não vem do jogo.
+var GK_TEMPLATE = { gkDiving: 84, gkHandling: 82, gkKicking: 72, gkReflexes: 85, gkPositioning: 82 };
+var GK_BODY_PER_10CM = { gkDiving: 2, gkPositioning: 1, gkReflexes: -1 };
 var POSITION_TEMPLATES = Object.fromEntries(
   Object.keys(TEMPLATE_ROWS).map((g) => {
     const row = TEMPLATE_ROWS[g];
@@ -20420,11 +20426,13 @@ function buildPrimePlayer(profile, opts = {}) {
     const d = e.perHeight10cm * dh + e.perWeight10kg * dw;
     add(e.trait, d, `corpo (${profile.heightCm ?? "?"} cm / ${profile.weightKg ?? "?"} kg)`);
   }
-  const chosen = pickPrimeSeasons(profile.seasons, group);
+  const isGk = group === "GK";
+  if (isGk && profile.seasons.length > 0) notes.push("Goleiro: estat\xEDsticas de temporada ainda n\xE3o s\xE3o usadas (defesas, gols sofridos); perfil do molde de goleiro ajustado pelo corpo e pela idade.");
+  const chosen = isGk ? [] : pickPrimeSeasons(profile.seasons, group);
   const { rates, minutes } = ratesOf(chosen);
   const basis = chosen.length > 0 ? "stats" : "bio-only";
   if (basis === "bio-only") {
-    notes.push(
+    if (!(isGk && profile.seasons.length > 0)) notes.push(
       profile.seasons.length === 0 ? "Sem estat\xEDsticas de temporada: perfil gen\xE9rico da posi\xE7\xE3o ajustado s\xF3 pelo corpo." : `Nenhuma temporada com pelo menos ${MIN_SEASON_MINUTES} minutos: estat\xEDsticas ignoradas.`
     );
   } else {
@@ -20458,6 +20466,7 @@ function buildPrimePlayer(profile, opts = {}) {
   if (age === void 0) notes.push("Data de nascimento ausente: fase da carreira assumida como auge.");
   if (!profile.foot) notes.push("P\xE9 dominante n\xE3o informado pela fonte: assumido direito.");
   const traits = Object.fromEntries(TRAIT_IDS.map((t) => [t, Math.round(clamp(base[t] + delta[t], 15, 98))]));
+  if (isGk) for (const t of GK_TRAIT_IDS) traits[t] = Math.round(clamp(GK_TEMPLATE[t] + (GK_BODY_PER_10CM[t] ?? 0) * dh, 15, 98));
   const topAdjustments = TRAIT_IDS.map((t) => ({ trait: t, delta: Math.round(delta[t] * 10) / 10, reason: why[t]?.reason ?? "" })).filter((a) => Math.abs(a.delta) >= 0.5).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || (a.trait < b.trait ? -1 : 1)).slice(0, 8);
   const confidence = basis === "stats" && minutes >= FULL_RELIABILITY_MINUTES ? "medium" : "low";
   const idEntries = Object.entries(profile.externalIds);
@@ -20482,7 +20491,7 @@ function buildPrimePlayer(profile, opts = {}) {
     traits,
     source: {
       kind: "api-estimate",
-      description: `Perfil PRIME estimado pelo projeto (${basis === "stats" ? `estat\xEDsticas das temporadas ${report.seasonsUsed.join(", ")}` : "sem estat\xEDsticas"}; molde da posi\xE7\xE3o ${primary} ajustado por corpo e produ\xE7\xE3o). N\xE3o \xE9 dado oficial nem carta Ultimate Team.`
+      description: `Perfil PRIME estimado pelo projeto (${basis === "stats" ? `estat\xEDsticas das temporadas ${report.seasonsUsed.join(", ")}` : "sem estat\xEDsticas"}; molde da posi\xE7\xE3o ${primary} ajustado por corpo e produ\xE7\xE3o${isGk ? "; goleiro: atributos de goleiro s\xE3o heur\xEDstica do projeto" : ""}). N\xE3o \xE9 dado oficial nem carta Ultimate Team.`
     },
     confidence,
     imported: {
