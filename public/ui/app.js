@@ -1,6 +1,7 @@
 // FC 27 Build AI: application shell and screens.
 // The build engine, rule pack, Supabase sync and a few inner screens live in the
 // bundle inside index.html, which hands them over through createApp(core).
+import { PLAYER_PHOTOS, STADIUM_PHOTO } from "./photos.js";
 
 const KEYS = {
   favorites: "fc27.favorites.v1",
@@ -74,39 +75,40 @@ export function createApp(core) {
 
   /* ---------- Icons and artwork ---------- */
 
+  // Lucide icons (ISC license), each flattened to one path.
   const ICONS = {
-    home: "M4 11 12 4l8 7v9h-5v-6H9v6H4z",
-    star: "m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
-    heart:
-      "M12 20S4 15.300 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.300 12 20 12 20z",
-    scale: "M12 4v16M8 20h8M5 7h14M5 7l-3 7a3.200 3.200 0 0 0 6 0zM19 7l-3 7a3.200 3.200 0 0 0 6 0z",
-    clock: "M4 12a8 8 0 1 0 2.600-5.900M4 4v4h4M12 8v4.500l3 1.800",
-    gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.400 13.500l1.600 1.200-2 3.400-1.900-.8a7.500 7.500 0 0 1-2.200 1.300l-.3 2h-4l-.3-2a7.500 7.500 0 0 1-2.200-1.300l-1.900.8-2-3.400 1.600-1.200a7.600 7.600 0 0 1 0-3L4.200 9.300l2-3.400 1.900.8a7.500 7.500 0 0 1 2.200-1.300l.3-2h4l.3 2a7.500 7.500 0 0 1 2.200 1.300l1.900-.8 2 3.400-1.600 1.200a7.600 7.600 0 0 1 0 3z",
-    team: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.500 19c.5-3.200 2.600-5 5.500-5s5 1.800 5.500 5M16 5.200a3 3 0 0 1 0 5.600M18 14.300c1.600.6 2.700 2.100 3 4.700",
-    search: "M11 4.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 16l4 4",
-    arrow: "M5 12h14m-5-5 5 5-5 5",
-    bell: "M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4",
-    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20c.8-3.700 3.600-5.500 7.500-5.500s6.700 1.800 7.500 5.500",
-    chart: "M5 20V11M12 20V4M19 20v-6",
-    info: "M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 11v5M12 7.800v.2",
-    check: "m5 12.500 4.500 4.500L19 7.500",
-    copy: "M9 9h11v11H9zM5 15H4V4h11v1",
-    trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
-    close: "M6 6l12 12M18 6 6 18",
-    swap: "M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4",
-    pencil: "M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z",
+    home: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+    star: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+    heart: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
+    scale: "M0 0m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM0 0m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2",
+    clock: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2",
+    gear: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+    team: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+    search: "M0 0m21 21-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0",
+    arrow: "M5 12h14M0 0m12 5 7 7-7 7",
+    bell: "M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+    user: "M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M20 21a8 8 0 0 0-16 0",
+    chart: "M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3",
+    info: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 16v-4M12 8h.01",
+    check: "M20 6 9 17l-5-5",
+    copy: "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+    trash: "M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+    close: "M18 6 6 18M0 0m6 6 12 12",
+    swap: "M8 3 4 7l4 4M4 7h16M0 0m16 21 4-4-4-4M20 17H4",
+    pencil: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM0 0m15 5 4 4",
+    camera: "M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4zM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+    shield: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM0 0m9 12 2 2 4-4",
   };
-  const FILLED = new Set(["home", "star", "heart"]);
-  function Icon({ name, size = 20, fill }) {
+  function Icon({ name, size = 20, fill = false }) {
     return h(
       "svg",
       {
         width: size,
         height: size,
         viewBox: "0 0 24 24",
-        fill: (fill ?? FILLED.has(name)) ? "currentColor" : "none",
+        fill: fill ? "currentColor" : "none",
         stroke: "currentColor",
-        strokeWidth: 1.9,
+        strokeWidth: 2,
         strokeLinecap: "round",
         strokeLinejoin: "round",
         "aria-hidden": true,
@@ -134,50 +136,35 @@ export function createApp(core) {
     );
   }
 
-  // Anonymous player bust. The kit colour follows the position group.
   const group = (player) => core.positionGroup(player?.positions?.[0]);
-  function Bust({ kit = "att", label }) {
-    return h(
-      "svg",
-      { viewBox: "0 0 200 200", className: `bust kit-${kit}`, "aria-hidden": true },
-      h("path", { className: "b-skin", d: "M82 84h36v30c0 12-36 12-36 0z" }),
-      h("path", {
-        className: "b-skin",
-        d: "M100 22c18 0 28 13 27 32-1 22-13 42-27 42S74 76 73 54c-1-19 9-32 27-32z",
-      }),
-      h("path", {
-        className: "b-hair",
-        d: "M71 58c-5-28 8-44 30-44 21 0 33 15 28 43-3-11-6-17-11-20-11 5-26 5-35 1-6 4-9 10-12 20z",
-      }),
-      h("path", {
-        className: "b-kit",
-        d: "M8 200c2-46 22-66 72-82 8 15 32 15 40 0 50 16 70 36 72 82z",
-      }),
-      h("path", {
-        className: "b-stripe",
-        d: "M47 133l14-7v74H47zM79 126l12 5v69H79zM109 131l12-5v74h-12zM139 126l14 7v67h-14z",
-      }),
-      h("path", { className: "b-collar", d: "M78 118c8 18 36 18 44 0l6 3c-9 24-47 24-56 0z" }),
-      h("path", { className: "b-shade", d: "M100 22c18 0 28 13 27 32-1 22-13 42-27 42z" }),
-      label && h("text", { x: 100, y: 178, textAnchor: "middle", className: "b-label" }, label),
-    );
-  }
-  const PlayerBust = ({ player }) =>
-    h(Bust, {
-      kit: group(player),
-      label: player?.positions?.[0] ? core.positionLabel(player.positions[0]) : undefined,
+  const initials = (name = "") =>
+    name
+      .split(/\s+/)
+      .filter((w) => /^\p{L}/u.test(w))
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  // The name is always written next to the photo, so the image itself is decorative.
+  function PlayerPhoto({ player, eager }) {
+    const photo = PLAYER_PHOTOS[player?.id];
+    const [broken, setBroken] = useState(null);
+    if (!photo || broken === photo.src)
+      return h("span", { className: "photo photo-none", "aria-hidden": true }, initials(player?.name));
+    return h("img", {
+      className: "photo",
+      src: photo.src,
+      alt: "",
+      width: 480,
+      height: 720,
+      loading: eager ? "eager" : "lazy",
+      decoding: "async",
+      style: { objectPosition: photo.position },
+      onError: () => setBroken(photo.src),
     });
-  const Kicker = () =>
-    h(
-      "svg",
-      { viewBox: "0 0 200 230", className: "kicker", "aria-hidden": true },
-      h("circle", { cx: 101, cy: 32, r: 14 }),
-      h("path", { strokeWidth: 30, d: "M101 66 94 112" }),
-      h("path", { strokeWidth: 11, d: "M92 60 54 72 26 60M110 60l34 14 30-16" }),
-      h("path", { strokeWidth: 17, d: "m101 118 12 42-8 46M88 118l-30 28-36-6" }),
-      h("path", { strokeWidth: 10, d: "m105 207 16 3M22 140l-8-12" }),
-      h("circle", { cx: 158, cy: 200, r: 13 }),
-    );
+  }
+  const PosTag = ({ position }) =>
+    position ? h("span", { className: "pos-tag" }, core.positionLabel(position)) : null;
 
   /* ---------- Small building blocks ---------- */
 
@@ -367,11 +354,12 @@ export function createApp(core) {
     pro: "home",
     data: "settings",
   };
-  const NavButton = ({ app, id, icon, label }) =>
+  const NavButton = ({ app, id, icon, label, name }) =>
     h(
       "button",
       {
         type: "button",
+        "aria-label": name,
         "aria-current": (PARENT[app.page] ?? app.page) === id ? "page" : undefined,
         onClick: () => app.go(id),
       },
@@ -408,7 +396,6 @@ export function createApp(core) {
           T("Gerenciar", "Manage", "Gestionar"),
         ),
       ),
-      h(Kicker),
     );
   }
 
@@ -429,6 +416,7 @@ export function createApp(core) {
             app,
             id,
             icon,
+            name: label,
             label:
               id === "saved"
                 ? "Builds"
@@ -640,7 +628,7 @@ export function createApp(core) {
                     app.go("players");
                   },
                 },
-                h("span", { className: "thumb" }, h(PlayerBust, { player: p })),
+                h("span", { className: "thumb" }, h(PlayerPhoto, { player: p })),
                 h("span", null, h("b", null, p.name), h("small", null, styleOf(p))),
               ),
             ),
@@ -667,7 +655,7 @@ export function createApp(core) {
       [
         "players",
         "blue",
-        h(Bust, { kit: "def" }),
+        "user",
         T("Por Jogador", "By Player", "Por Jugador"),
         T(
           "Escolha seu jogador favorito e encontre a melhor build.",
@@ -678,7 +666,7 @@ export function createApp(core) {
       [
         "ready",
         "purple",
-        h("span", { className: "badge-star" }, h(Icon, { name: "star", size: 30 })),
+        "shield",
         T("Build Pronta", "Ready Build", "Build Lista"),
         T(
           "Explore os arquétipos e veja quem inspira cada um.",
@@ -689,7 +677,7 @@ export function createApp(core) {
       [
         "scratch",
         "pink",
-        h("span", { className: "badge-pen" }, h(Icon, { name: "pencil", size: 32, fill: true })),
+        "pencil",
         T("Do Zero", "From Scratch", "Desde Cero"),
         T(
           "Monte sua build do seu jeito, do início ao fim.",
@@ -701,11 +689,11 @@ export function createApp(core) {
     return h(
       "div",
       { className: "modes" },
-      modes.map(([id, tone, art, title, text]) =>
+      modes.map(([id, tone, icon, title, text]) =>
         h(
           "button",
           { key: id, type: "button", className: `mode mode-${tone}`, onClick: () => app.go(id) },
-          h("span", { className: "mode-art" }, art),
+          h("span", { className: "mode-art" }, h(Icon, { name: icon, size: 34 })),
           h("span", { className: "mode-text" }, h("b", null, title), h("span", null, text)),
           h("span", { className: "mode-go" }, h(Icon, { name: "arrow", size: 18 })),
         ),
@@ -713,7 +701,7 @@ export function createApp(core) {
     );
   }
 
-  function FeaturedCard({ app, player, first }) {
+  function PlayerBuildCard({ app, player, first }) {
     const T = useT();
     return h(
       "article",
@@ -728,7 +716,8 @@ export function createApp(core) {
             h(Crown, { size: 16 }),
             T("Destaque", "Featured", "Destacado"),
           ),
-        h(PlayerBust, { player }),
+        h(PlayerPhoto, { player }),
+        h(PosTag, { position: player.positions[0] }),
       ),
       h(
         "div",
@@ -914,9 +903,9 @@ export function createApp(core) {
       h(
         "div",
         { className: "lineup", "aria-hidden": true },
-        h(Bust, { kit: "navy" }),
-        h(Bust, { kit: "sky" }),
-        h(Bust, { kit: "red" }),
+        ["neymar", "messi", "cristiano-ronaldo"].map((id) =>
+          h("span", { key: id }, h(PlayerPhoto, { player: { id }, eager: true })),
+        ),
       ),
       h(SearchBox, {
         app,
@@ -942,7 +931,7 @@ export function createApp(core) {
         h(
           "div",
           null,
-          h("h2", null, h(Icon, { name: "star", size: 24 }), T("Builds Recomendadas", "Recommended Builds", "Builds Recomendadas")),
+          h("h2", null, h(Icon, { name: "star", size: 24, fill: true }), T("Builds Recomendadas", "Recommended Builds", "Builds Recomendadas")),
           h(
             "p",
             null,
@@ -964,7 +953,7 @@ export function createApp(core) {
         { className: "grid-2" },
         app.state.players
           .slice(0, 4)
-          .map((p, i) => h(FeaturedCard, { key: p.id, app, player: p, first: i === 0 })),
+          .map((p, i) => h(PlayerBuildCard, { key: p.id, app, player: p, first: i === 0 })),
       ),
       h("div", { className: "grid-2" }, h(BaseCard, { app }), h(ProCard, { app })),
       h(
@@ -975,7 +964,12 @@ export function createApp(core) {
           "Unofficial EA FC 27 Clubs companion.",
           "Acompañante no oficial de EA FC 27 Clubs.",
         ),
-        ` ${T("Base ativa", "Active rule set", "Base activa")}: ${app.state.pack.name}, v${app.state.pack.version}.`,
+        ` ${T("Base ativa", "Active rule set", "Base activa")}: ${app.state.pack.name}, v${app.state.pack.version}. `,
+        h(
+          "button",
+          { type: "button", className: "link", onClick: () => app.go("settings") },
+          T("Créditos das fotos", "Photo credits", "Créditos de las fotos"),
+        ),
       ),
     );
   }
@@ -1007,7 +1001,7 @@ export function createApp(core) {
           "aria-pressed": app.state.selected?.id === player.id,
           onClick: () => app.state.setSelected(player),
         },
-        h("span", { className: "player-art" }, h(PlayerBust, { player })),
+        h("span", { className: "player-art" }, h(PlayerPhoto, { player })),
         h(
           "span",
           { className: "player-text" },
@@ -1369,7 +1363,7 @@ export function createApp(core) {
                   h(
                     "li",
                     { key: item.player.id, className: `tone-${group(item.player)}` },
-                    h("span", { className: "thumb" }, h(PlayerBust, { player: item.player })),
+                    h("span", { className: "thumb" }, h(PlayerPhoto, { player: item.player })),
                     h(
                       "span",
                       { className: "fit-text" },
@@ -1427,11 +1421,16 @@ export function createApp(core) {
 
   function BuildCard({ app, build, when, onDelete, onDuplicate, openLabel }) {
     const T = useT();
-    const player = { positions: [build.position] };
+    const player = { ...build.player, positions: [build.position] };
     return h(
       "article",
       { className: `build tone-${group(player)}` },
-      h("div", { className: "build-art" }, h(PlayerBust, { player })),
+      h(
+        "div",
+        { className: "build-art" },
+        h(PlayerPhoto, { player }),
+        h(PosTag, { position: build.position }),
+      ),
       h(
         "div",
         { className: "build-body" },
@@ -1593,7 +1592,7 @@ export function createApp(core) {
             "div",
             { className: "grid-2" },
             tab === "players"
-              ? players.map((p) => h(FeaturedCard, { key: p.id, app, player: p }))
+              ? players.map((p) => h(PlayerBuildCard, { key: p.id, app, player: p }))
               : builds.map((b) => h(BuildCard, { key: b.id, app, build: b })),
           ),
     );
@@ -2074,6 +2073,42 @@ export function createApp(core) {
     dispatchEvent(new Event("fc27:install"));
   });
 
+  function PhotoCredits() {
+    const T = useT();
+    return h(
+      Panel,
+      { title: T("Créditos das fotos", "Photo credits", "Créditos de las fotos"), icon: h(Icon, { name: "camera" }) },
+      h(
+        "details",
+        { className: "credits" },
+        h("summary", null, T("Ver autores e licenças", "See authors and licenses", "Ver autores y licencias")),
+        h(
+          "p",
+          { className: "muted small" },
+          T(
+            "Fotos do Wikimedia Commons, recortadas e redimensionadas, sob a mesma licença do original. Os jogadores retratados não patrocinam nem endossam este app.",
+            "Photos from Wikimedia Commons, cropped and resized, under the same license as the original. The players shown do not sponsor or endorse this app.",
+            "Fotos de Wikimedia Commons, recortadas y redimensionadas, con la misma licencia del original. Los jugadores retratados no patrocinan ni respaldan esta app.",
+          ),
+        ),
+        h(
+          "ul",
+          null,
+          [...Object.values(PLAYER_PHOTOS), STADIUM_PHOTO].map((x) =>
+            h(
+              "li",
+              { key: x.source },
+              h("a", { href: x.source, target: "_blank", rel: "noreferrer" }, x.name),
+              h("span", null, x.author),
+              x.licenseUrl
+                ? h("a", { href: x.licenseUrl, target: "_blank", rel: "noreferrer" }, x.license)
+                : h("span", null, x.license),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
   function SettingsPage({ app }) {
     const T = useT();
     const { lang, setLang } = core.useI18n();
@@ -2163,6 +2198,7 @@ export function createApp(core) {
           ),
           h(RulesNote),
         ),
+        h(PhotoCredits),
       ),
     );
   }
