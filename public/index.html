@@ -7,14 +7,21 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#fbf6ea" />
+    <meta name="theme-color" content="#07152f" />
+    <meta name="description" content="Monte builds para o seu Pro em EA FC 27 Clubs. Companheiro não oficial." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="modulepreload" href="/ui/app.js" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap"
     />
     <title>FC 27 Build AI</title>
     <script type="module" crossorigin>
+      import { createApp } from "/ui/app.js";
       (function () {
         const e = document.createElement("link").relList;
         if (e && e.supports && e.supports("modulepreload")) return;
@@ -17422,13 +17429,13 @@ Error generating stack: ` +
         ),
         GkStop = Jt(
           "shot_stopping",
-          "defesas (Muralha)",
+          "defesas",
           "Reflexos, mergulho e posicionamento no topo para fechar o gol.",
           { gk_reflexes: 2.4, gk_diving: 2.2, gk_positioning: 2, reactions: 1.3 },
         ),
         GkSweep = Jt(
           "sweeper",
-          "saída e jogo com os pés (Líbero)",
+          "saída e jogo com os pés",
           "Chute, manuseio e velocidade para sair do gol e iniciar jogadas.",
           {
             gk_kicking: 2.4,
@@ -17468,6 +17475,8 @@ Error generating stack: ` +
         O_,
         Yc,
         j_,
+        GkStop,
+        GkSweep,
         Gn,
       ])
         R_.set(n.id, n);
@@ -18911,6 +18920,7 @@ Error generating stack: ` +
       try {
         const n = localStorage.getItem(z_);
         (n === "pt" || n === "en" || n === "es") && (Zo = n);
+        document.documentElement.lang = Zo === "pt" ? "pt-BR" : Zo;
       } catch {}
       const Wh = new Set(),
         Ko = () => Zo;
@@ -20072,6 +20082,7 @@ Error generating stack: ` +
                 c?.id ?? null,
                 n.forcePosition ?? null,
                 n.forceArchetypeId ?? null,
+                ...(n.focus ? [n.focus.id] : []),
               ]),
             ),
             createdAt: n.now ?? new Date().toISOString(),
@@ -27637,6 +27648,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             : [String(n)];
       }
       const WC = () => new Promise((n) => setTimeout(n, 30));
+      // The build keeps its base player, so it can be recalculated later.
+      const gen = (n) => ({ ...er(n), playerSnapshot: n.player });
       function ek() {
         const n = Z.useMemo(() => Ot.safeStorage(), []),
           e = Z.useMemo(() => new Ot.BuildStore(n), [n]),
@@ -27734,18 +27747,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                   }),
                 ));
             }),
-          O = (ee, ge, Ke) =>
+          O = (ee, ge, Ke, xt) =>
             me(() => {
-              (v(ee),
-                F(
-                  er({
-                    player: ee,
-                    level: S,
-                    pack: r,
-                    forceArchetypeId: ge,
-                    forcePosition: Ke,
-                  }),
-                ));
+              F(
+                gen({
+                  player: ee,
+                  level: S,
+                  pack: r,
+                  forceArchetypeId: ge,
+                  forcePosition: Ke,
+                  focus: xt?.length ? Xh(xt) : void 0,
+                }),
+              );
             }),
           H = (ee) => {
             const ge = _ ? U(_.player.id) : null;
@@ -27754,7 +27767,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               (v(ge),
               me(() => {
                 (L(
-                  er({
+                  gen({
                     player: ge,
                     level: _.level,
                     pack: r,
@@ -27771,7 +27784,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             const Ke = at && at.id === ge.id ? Y : $y(_.focus);
             me(() => {
               (L(
-                er({
+                gen({
                   player: ge,
                   level: _.level,
                   pack: r,
@@ -27792,7 +27805,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               ),
               $n = at && at.id === ge.id ? Y : $y(Ke.focus);
             me(() => {
-              const Ut = er({
+              const Ut = gen({
                   player: ge,
                   level: ee,
                   pack: r,
@@ -27902,7 +27915,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           customPlayers: c,
           page: m,
           setPage: p,
-          selected: g,
+          selected: (g && h.find((ee) => ee.id === g.id.split("~")[0])) ?? g,
           setSelected: v,
           level: S,
           setLevel: w,
@@ -28267,41 +28280,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         Q1 = Yn(y.jsx("path", { d: "m6 9 6 6 6-6" })),
         vk = Yn(y.jsx("path", { d: "m15 6-6 6 6 6" })),
         yk = Yn(y.jsx("path", { d: "m9 6 6 6-6 6" }));
-      function bk() {
-        const { lang: n, setLang: e, t: i } = Qn();
-        return y.jsxs("label", {
-          className: "relative inline-flex items-center",
-          children: [
-            y.jsx("span", {
-              className: "sr-only",
-              children: i({ pt: "Idioma", en: "Language", es: "Idioma" }),
-            }),
-            y.jsx("select", {
-              "aria-label": i({ pt: "Idioma", en: "Language", es: "Idioma" }),
-              value: n,
-              onChange: (r) => e(r.target.value),
-              className:
-                "min-h-9 appearance-none rounded-md border border-line bg-card2 py-1 pl-3 pr-7 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-accent outline-none focus:border-accent",
-              children: BA.map((r) =>
-                y.jsx(
-                  "option",
-                  {
-                    value: r.id,
-                    className: "bg-card text-white",
-                    children: r.label,
-                  },
-                  r.id,
-                ),
-              ),
-            }),
-            y.jsx("span", {
-              "aria-hidden": !0,
-              className: "pointer-events-none absolute right-2 text-accent",
-              children: y.jsx(Q1, { size: 14 }),
-            }),
-          ],
-        });
-      }
       function Xe({ children: n, className: e = "" }) {
         return y.jsx("section", {
           className: `rise sticker rounded-lg border border-line bg-card p-4 ${e}`,
@@ -28457,187 +28435,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           .map(([i]) => fm[i]);
       }
       const $b = (n) => String(n).padStart(2, "0");
-      function Ak({ players: n, selectedId: e, onSelect: i }) {
-        const r = Z.useRef(null),
-          l = Z.useRef(void 0),
-          [c, u] = Z.useState(0),
-          h = () => Array.from(r.current?.children ?? []),
-          m = () => {
-            const S = r.current;
-            if (!S) return 0;
-            const w = S.scrollLeft + S.clientWidth / 2;
-            let _ = 0,
-              E = 1 / 0;
-            return (
-              h().forEach((T, k) => {
-                const C = Math.abs(T.offsetLeft + T.offsetWidth / 2 - w);
-                C < E && ((E = C), (_ = k));
-              }),
-              _
-            );
-          },
-          p = (S) => {
-            const w = h()[S],
-              _ = r.current;
-            w &&
-              _ &&
-              _.scrollTo({
-                left: w.offsetLeft + w.offsetWidth / 2 - _.clientWidth / 2,
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "auto"
-                  : "smooth",
-              });
-          };
-        (Z.useEffect(() => {
-          (u(0),
-            r.current?.scrollTo({ left: 0 }),
-            n[0] && !n.some((S) => S.id === e) && i(n[0]));
-        }, [n]),
-          Z.useEffect(() => {
-            const S = n.findIndex((w) => w.id === e);
-            S >= 0 && (u(S), p(S));
-          }, [e]));
-        const g = () => {
-            (window.clearTimeout(l.current),
-              (l.current = window.setTimeout(() => {
-                const S = m();
-                u(S);
-                const w = n[S];
-                w && w.id !== e && i(w);
-              }, 140)));
-          },
-          v = (S) => {
-            const w = Math.min(n.length - 1, Math.max(0, c + S));
-            (u(w), p(w));
-            const _ = n[w];
-            _ && i(_);
-          };
-        return y.jsxs("div", {
-          children: [
-            y.jsx("div", {
-              className: "-mx-4",
-              children: y.jsx("ul", {
-                ref: r,
-                onScroll: g,
-                "aria-label": "Sugestões de jogadores",
-                className:
-                  "snap-row relative flex gap-3 overflow-x-auto pb-1 pt-1",
-                style: {
-                  "--cw": "min(62vw, 14rem)",
-                  paddingInline: "calc(50% - var(--cw) / 2)",
-                },
-                children: n.map((S) => {
-                  const w = S.id === e,
-                    _ = ep(S, 2);
-                  return y.jsx(
-                    "li",
-                    {
-                      className: "shrink-0",
-                      style: { width: "var(--cw)" },
-                      children: y.jsxs("button", {
-                        type: "button",
-                        onClick: () => {
-                          i(S);
-                          const E = n.indexOf(S);
-                          (u(E), p(E));
-                        },
-                        "aria-pressed": w,
-                        className: `sticker-card pos-${PosK(S.positions[0])} relative flex h-44 w-full flex-col justify-between rounded-lg border p-4 text-left transition-colors ${w ? "border-accent bg-card2" : "border-line bg-card opacity-70 hover:opacity-100"}`,
-                        children: [
-                          y.jsxs("span", {
-                            className: "flex items-start justify-between",
-                            children: [
-                              y.jsx("span", {
-                                className: `pos-label font-display text-5xl font-black leading-none tracking-tight ${w ? "text-accent" : "text-white/70"}`,
-                                children: S.positions[0]
-                                  ? sn(S.positions[0])
-                                  : "—",
-                              }),
-                              w &&
-                                y.jsx("span", {
-                                  className: "text-accent",
-                                  children: y.jsx(pk, { size: 20 }),
-                                }),
-                            ],
-                          }),
-                          y.jsxs("span", {
-                            children: [
-                              y.jsx("span", {
-                                className:
-                                  "block font-display text-xl font-extrabold leading-tight",
-                                children: S.name,
-                              }),
-                              y.jsx("span", {
-                                className:
-                                  "mt-1 block truncate text-xs text-muted",
-                                children: _.join(" e ") || Pu(S.nationality),
-                              }),
-                              y.jsx("span", {
-                                className: "mt-2 block",
-                                children: y.jsx(zu, { player: S }),
-                              }),
-                            ],
-                          }),
-                        ],
-                      }),
-                    },
-                    S.id,
-                  );
-                }),
-              }),
-            }),
-            n.length > 0 &&
-              y.jsxs("div", {
-                className:
-                  "mt-3 flex items-center justify-between font-mono text-[11px] text-muted",
-                children: [
-                  y.jsxs("span", {
-                    "aria-live": "polite",
-                    children: [$b(c + 1), " / ", $b(n.length)],
-                  }),
-                  y.jsx("span", {
-                    "aria-hidden": !0,
-                    className: "flex items-center gap-1.5",
-                    children: n
-                      .slice(0, 8)
-                      .map((S, w) =>
-                        y.jsx(
-                          "span",
-                          {
-                            className: `h-1 rounded-full transition-all ${w === c ? "w-6 bg-accent" : "w-1.5 bg-line"}`,
-                          },
-                          S.id,
-                        ),
-                      ),
-                  }),
-                  y.jsxs("span", {
-                    className: "flex gap-1",
-                    children: [
-                      y.jsx("button", {
-                        type: "button",
-                        "aria-label": "Perfil anterior",
-                        disabled: c === 0,
-                        onClick: () => v(-1),
-                        className:
-                          "grid size-9 place-items-center rounded-md text-white disabled:text-line",
-                        children: y.jsx(vk, { size: 20 }),
-                      }),
-                      y.jsx("button", {
-                        type: "button",
-                        "aria-label": "Próximo perfil",
-                        disabled: c >= n.length - 1,
-                        onClick: () => v(1),
-                        className:
-                          "grid size-9 place-items-center rounded-md text-white disabled:text-line",
-                        children: y.jsx(yk, { size: 20 }),
-                      }),
-                    ],
-                  }),
-                ],
-              }),
-          ],
-        });
-      }
       const tu = [
           "dribbling",
           "ballControl",
@@ -29260,261 +29057,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         ["lenda", "Lendas"],
         ["atual", "Atuais"],
       ];
-      function Vk({ players: n, pack: e, busy: i, onBuild: r }) {
-        const [l, c] = Z.useState(""),
-          [u, h] = Z.useState(""),
-          [m, p] = Z.useState("all"),
-          g = e.archetypes.find((C) => C.id === l) ?? null,
-          v = g
-            ? g.positions.filter((C) => e.positions.some((j) => j.id === C))
-            : [],
-          S = (C) => e.positions.find((j) => j.id === C)?.name ?? C,
-          w = Z.useMemo(
-            () =>
-              g && u
-                ? X1({
-                    archetypeId: g.id,
-                    position: u,
-                    players: n,
-                    pack: e,
-                    limit: 400,
-                  })
-                : [],
-            [g, u, n, e],
-          ),
-          _ = F8(w, m),
-          E = (C) => {
-            c(C);
-            const j = e.archetypes.find((L) => L.id === C);
-            h(
-              j?.positions.find((L) => e.positions.some((B) => B.id === L)) ??
-                "",
-            );
-          },
-          T = e.archetypes.find(
-            (C) => C.id === "magician" && C.positions.includes("RW"),
-          ),
-          k = g ? g.namePt || g.name : "";
-        return y.jsxs("div", {
-          className: "space-y-4",
-          children: [
-            y.jsxs(Xe, {
-              children: [
-                y.jsx(ht, {
-                  hint: "Sem jogador em mente? Escolha o arquétipo e a posição, e o app indica quem inspira essa build.",
-                  children: "01 · Arquétipo e posição",
-                }),
-                y.jsx("label", {
-                  className: "mb-1 block text-xs text-muted",
-                  htmlFor: "pick-archetype",
-                  children: "Arquétipo",
-                }),
-                y.jsxs("select", {
-                  id: "pick-archetype",
-                  value: l,
-                  onChange: (C) => E(C.target.value),
-                  className: Xo,
-                  children: [
-                    y.jsx("option", {
-                      value: "",
-                      children: "Escolha um arquétipo…",
-                    }),
-                    e.archetypes.map((C) =>
-                      y.jsx(
-                        "option",
-                        { value: C.id, children: Wm(C.name, C.namePt) },
-                        C.id,
-                      ),
-                    ),
-                  ],
-                }),
-                g &&
-                  y.jsxs("div", {
-                    className: "mt-3",
-                    children: [
-                      y.jsx("div", {
-                        className: "mb-1 text-xs text-muted",
-                        children: "Posição",
-                      }),
-                      y.jsx("div", {
-                        className: "flex flex-wrap gap-2",
-                        role: "group",
-                        "aria-label": "Posição",
-                        children: v.map((C) =>
-                          y.jsxs(
-                            "button",
-                            {
-                              type: "button",
-                              "aria-pressed": u === C,
-                              onClick: () => h(C),
-                              className: `min-h-11 rounded-md border px-4 text-sm font-semibold transition ${u === C ? "border-accent bg-accent/15 text-accent" : "border-line bg-card2 text-white hover:border-accent/60"}`,
-                              children: [
-                                sn(C),
-                                " ",
-                                y.jsxs("span", {
-                                  className: "font-normal text-muted",
-                                  children: ["· ", S(C)],
-                                }),
-                              ],
-                            },
-                            C,
-                          ),
-                        ),
-                      }),
-                    ],
-                  }),
-                T &&
-                  !g &&
-                  y.jsx($e, {
-                    className: "mt-3 w-full",
-                    variant: "ghost",
-                    onClick: () => {
-                      (E(T.id), h("RW"));
-                    },
-                    children: "Exemplo: Bruxo na ponta direita",
-                  }),
-              ],
-            }),
-            _.length > 0 &&
-              g &&
-              y.jsxs(Xe, {
-                children: [
-                  y.jsx(ht, {
-                    hint: `Lendas (no auge) e jogadores atuais que mais combinam com ${k} (${sn(u)}). O encaixe mistura 60% arquétipo e 40% posição.`,
-                    children: "2 · Jogadores recomendados",
-                  }),
-                  _[0].score < qk &&
-                    y.jsxs("p", {
-                      role: "status",
-                      className:
-                        "mb-3 rounded-md border border-warn/50 bg-warn/10 p-3 text-xs text-warn",
-                      children: [
-                        "Nenhum jogador cadastrado encaixa bem nesta combinação (o melhor tem ",
-                        _[0].score.toFixed(0),
-                        "%). Cadastre um jogador mais parecido em ",
-                        y.jsx("b", { children: "Dados → Jogadores" }),
-                        ".",
-                      ],
-                    }),
-                  y.jsx("div", {
-                    className: "mb-3 flex gap-2",
-                    role: "group",
-                    "aria-label": "Época",
-                    children: Hk.map(([C, j]) =>
-                      y.jsx(
-                        "button",
-                        {
-                          type: "button",
-                          "aria-pressed": m === C,
-                          onClick: () => p(C),
-                          className: `min-h-9 rounded-md border px-3 text-xs font-semibold ${m === C ? "border-accent bg-accent/15 text-accent" : "border-line bg-card2 text-muted"}`,
-                          children: j,
-                        },
-                        C,
-                      ),
-                    ),
-                  }),
-                  y.jsx("ol", {
-                    className: "space-y-2",
-                    "aria-label": "Jogadores recomendados",
-                    children: _.map((C, j) =>
-                      y.jsxs(
-                        "li",
-                        {
-                          className: `sticker-row pos-${PosK(C.player.positions[0])} rounded-md border p-3 ${j === 0 ? "border-accent bg-accent/10" : "border-line bg-card2"}`,
-                          children: [
-                            y.jsxs("div", {
-                              className:
-                                "flex items-start justify-between gap-2",
-                              children: [
-                                y.jsxs("div", {
-                                  className: "min-w-0",
-                                  children: [
-                                    y.jsxs("div", {
-                                      className: "truncate font-semibold",
-                                      children: [
-                                        j === 0 &&
-                                          y.jsx("span", {
-                                            className: "mr-1 text-accent",
-                                            children: "★",
-                                          }),
-                                        C.player.name,
-                                      ],
-                                    }),
-                                    y.jsxs("div", {
-                                      className: "text-xs text-muted",
-                                      children: [
-                                        Pu(C.player.nationality) ?? "—",
-                                        " · ",
-                                        C.player.positions.map(sn).join("/"),
-                                        " · ",
-                                        Ik[C.habitual],
-                                      ],
-                                    }),
-                                  ],
-                                }),
-                                y.jsxs("div", {
-                                  className: "shrink-0 text-right",
-                                  children: [
-                                    y.jsxs("div", {
-                                      className:
-                                        "text-lg font-bold tabular-nums",
-                                      children: [C.score.toFixed(0), "%"],
-                                    }),
-                                    y.jsx("div", {
-                                      className: "text-[11px] text-muted",
-                                      children: "encaixe",
-                                    }),
-                                  ],
-                                }),
-                              ],
-                            }),
-                            y.jsxs("div", {
-                              className: "mt-2 flex flex-wrap gap-1.5",
-                              children: [
-                                C.sharedStrengths.map((L) =>
-                                  y.jsx(Mn, { tone: "accent", children: L }, L),
-                                ),
-                                C.lowData &&
-                                  y.jsx(Mn, {
-                                    tone: "warn",
-                                    children: "poucos dados",
-                                  }),
-                                C.player.era &&
-                                  y.jsx(Mn, {
-                                    tone: "accent",
-                                    children:
-                                      C.player.era === "lenda"
-                                        ? "lenda · auge"
-                                        : "atual",
-                                  }),
-                                C.player.confidence === "low" &&
-                                  y.jsx(Mn, {
-                                    tone: "warn",
-                                    children: "perfil aproximado",
-                                  }),
-                              ],
-                            }),
-                            y.jsx($e, {
-                              className: "mt-3 w-full",
-                              variant: j === 0 ? "primary" : "ghost",
-                              disabled: i,
-                              onClick: () => r(C.player, g.id, u),
-                              children: i
-                                ? "Calculando…"
-                                : `Gerar build ${k} · ${C.player.name}`,
-                            }),
-                          ],
-                        },
-                        C.player.id,
-                      ),
-                    ),
-                  }),
-                ],
-              }),
-          ],
-        });
-      }
       const qb = 3,
         Ib = (n) =>
           n.trim() === "" || Number.isNaN(Number(n)) ? void 0 : Number(n);
@@ -29886,440 +29428,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           ],
         });
       }
-      function Zk({ player: n }) {
-        const { t: e } = Qn();
-        if (!n)
-          return y.jsxs(Xe, {
-            className: "border-dashed",
-            children: [
-              y.jsx(ht, {
-                children: e({
-                  pt: "Base selecionada",
-                  en: "Selected base",
-                  es: "Base seleccionada",
-                }),
-              }),
-              y.jsx("p", {
-                className: "mt-2 text-sm text-muted",
-                children: e({
-                  pt: "Deslize os perfis acima ou busque um jogador para ver o resumo aqui.",
-                  en: "Swipe the profiles above or search for a player to see the summary here.",
-                  es: "Desliza los perfiles de arriba o busca un jugador para ver el resumen aquí.",
-                }),
-              }),
-            ],
-          });
-        const i = ep(n, 3);
-        return y.jsxs(Xe, {
-          className: "border-dashed",
-          children: [
-            y.jsxs("div", {
-              className: "flex items-center justify-between gap-2",
-              children: [
-                y.jsxs("h2", {
-                  className:
-                    "flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted",
-                  children: [
-                    y.jsx("span", {
-                      "aria-hidden": !0,
-                      className: "h-3 w-0.5 bg-accent",
-                    }),
-                    e({
-                      pt: "Base selecionada",
-                      en: "Selected base",
-                      es: "Base seleccionada",
-                    }),
-                  ],
-                }),
-                y.jsx(zu, { player: n }),
-              ],
-            }),
-            y.jsx("dl", {
-              className: "mt-3 grid grid-cols-3 gap-3",
-              children: [
-                [
-                  e({ pt: "Origem", en: "Origin", es: "Origen" }),
-                  Pu(n.nationality) ?? "—",
-                ],
-                [
-                  e({ pt: "Posições", en: "Positions", es: "Posiciones" }),
-                  n.positions.map(sn).join(" / "),
-                ],
-                [
-                  e({ pt: "Pé", en: "Foot", es: "Pie" }),
-                  e(Gk[n.preferredFoot]),
-                ],
-              ].map(([r, l]) =>
-                y.jsxs(
-                  "div",
-                  {
-                    className: "min-w-0",
-                    children: [
-                      y.jsx("dt", {
-                        className:
-                          "font-mono text-[10px] uppercase tracking-[0.12em] text-muted",
-                        children: r,
-                      }),
-                      y.jsx("dd", {
-                        className:
-                          "mt-0.5 break-words font-display text-base font-bold leading-tight",
-                        children: l,
-                      }),
-                    ],
-                  },
-                  r,
-                ),
-              ),
-            }),
-            i.length > 0 &&
-              y.jsx("p", {
-                className:
-                  "mt-3 border-t border-line pt-3 font-display text-base font-bold",
-                children: i.join(" · "),
-              }),
-            y.jsx("p", {
-              className: "mt-1 text-xs text-muted",
-              children: e({
-                pt: "Use como ponto de partida, não como cópia exata do jogador: o motor decide arquétipo, posição e pontos.",
-                en: "Use it as a starting point, not an exact copy of the player: the engine picks archetype, position and points.",
-                es: "Úsalo como punto de partida, no como copia exacta del jugador: el motor decide arquetipo, posición y puntos.",
-              }),
-            }),
-          ],
-        });
-      }
-      function Kk(n) {
-        const {
-            players: e,
-            pack: i,
-            selected: r,
-            level: l,
-            busy: c,
-            error: u,
-          } = n,
-          { t: h } = Qn(),
-          [m, p] = Z.useState(""),
-          [g, v] = Z.useState("player"),
-          [S, w] = Z.useState(null),
-          _ = Z.useMemo(() => {
-            const C = Hc(m.trim());
-            return C
-              ? e
-                  .filter(
-                    (j) =>
-                      Hc(j.name).includes(C) ||
-                      Hc(j.nationality ?? "").includes(C) ||
-                      ep(j, 3).some((L) => Hc(L).includes(C)),
-                  )
-                  .slice(0, 12)
-              : e.slice(0, 8);
-          }, [m, e]),
-          E =
-            u &&
-            y.jsx(Sk, {
-              title: h({
-                pt: "Não foi possível gerar a build.",
-                en: "Could not generate the build.",
-                es: "No se pudo generar la build.",
-              }),
-              messages: u,
-            }),
-          T = [
-            [
-              "player",
-              h({ pt: "Por jogador", en: "By player", es: "Por jugador" }),
-            ],
-            [
-              "build",
-              h({ pt: "Build pronta", en: "Ready build", es: "Build lista" }),
-            ],
-            [
-              "scratch",
-              h({ pt: "Do zero", en: "From scratch", es: "Desde cero" }),
-            ],
-          ],
-          k = r?.name.split(" ")[0];
-        return y.jsxs("div", {
-          className: "space-y-5",
-          children: [
-            y.jsxs("div", {
-              className: "flex items-start justify-between gap-3",
-              children: [
-                y.jsxs("h1", {
-                  className:
-                    "album-title font-display text-[2.6rem] font-black leading-[0.95] tracking-tight",
-                  children: [
-                    h({ pt: "Monte", en: "Build", es: "Monta" }),
-                    y.jsx("br", {}),
-                    y.jsx("mark", {
-                      children: h({ pt: "seu Pro.", en: "your Pro.", es: "tu Pro." }),
-                    }),
-                  ],
-                }),
-                y.jsx("div", {
-                  className: "mb-1 flex flex-col items-end gap-2",
-                  children: y.jsx(bk, {}),
-                }),
-              ],
-            }),
-            y.jsxs("div", {
-              className: "relative",
-              children: [
-                y.jsx("span", {
-                  "aria-hidden": !0,
-                  className:
-                    "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-accent",
-                  children: y.jsx(mk, { size: 20 }),
-                }),
-                y.jsx("label", {
-                  className: "sr-only",
-                  htmlFor: "player-search",
-                  children: h({
-                    pt: "Pesquisar jogador",
-                    en: "Search player",
-                    es: "Buscar jugador",
-                  }),
-                }),
-                y.jsx("input", {
-                  id: "player-search",
-                  type: "search",
-                  autoComplete: "off",
-                  placeholder: h({
-                    pt: "Buscar jogador ou estilo de jogo",
-                    en: "Search a player or play style",
-                    es: "Buscar jugador o estilo de juego",
-                  }),
-                  value: m,
-                  onChange: (C) => {
-                    (p(C.target.value), v("player"));
-                  },
-                  className:
-                    "min-h-14 w-full rounded-md border border-accent/70 bg-card px-12 text-base outline-none placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent",
-                }),
-              ],
-            }),
-            y.jsx("div", {
-              role: "tablist",
-              "aria-label": h({
-                pt: "Como começar",
-                en: "How to start",
-                es: "Cómo empezar",
-              }),
-              className: "grid grid-cols-3 border-b border-line",
-              children: T.map(([C, j]) =>
-                y.jsxs(
-                  "button",
-                  {
-                    type: "button",
-                    role: "tab",
-                    "aria-selected": g === C,
-                    onClick: () => v(C),
-                    className: `relative min-h-11 text-sm font-bold transition-colors ${g === C ? "text-accent" : "text-muted hover:text-white"}`,
-                    children: [
-                      j,
-                      g === C &&
-                        y.jsx("span", {
-                          "aria-hidden": !0,
-                          className:
-                            "absolute inset-x-0 -bottom-px h-0.5 bg-accent",
-                        }),
-                    ],
-                  },
-                  C,
-                ),
-              ),
-            }),
-            g === "build" &&
-              y.jsxs(y.Fragment, {
-                children: [
-                  y.jsx(Vk, {
-                    players: e,
-                    pack: i,
-                    busy: c,
-                    onBuild: n.onPickBuild,
-                  }),
-                  y.jsx(Ih, {
-                    pack: i,
-                    level: l,
-                    step: "03",
-                    onLevel: n.onLevel,
-                  }),
-                  E,
-                ],
-              }),
-            g === "scratch" &&
-              y.jsxs(y.Fragment, {
-                children: [
-                  y.jsx(Fk, {
-                    pack: i,
-                    busy: c,
-                    onBuild: n.onScratch,
-                    preset: S,
-                  }),
-                  y.jsx(Ih, {
-                    pack: i,
-                    level: l,
-                    step: "02",
-                    onLevel: n.onLevel,
-                  }),
-                  E,
-                ],
-              }),
-            g === "player" &&
-              y.jsxs(y.Fragment, {
-                children: [
-                  y.jsxs("section", {
-                    "aria-label": h({
-                      pt: "Escolha sua referência",
-                      en: "Pick your reference",
-                      es: "Elige tu referencia",
-                    }),
-                    children: [
-                      y.jsxs("div", {
-                        className: "flex items-baseline justify-between",
-                        children: [
-                          y.jsxs("h2", {
-                            className:
-                              "flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white",
-                            children: [
-                              y.jsx("span", {
-                                className: "text-accent",
-                                children: "01",
-                              }),
-                              h({
-                                pt: "Escolha sua referência",
-                                en: "Pick your reference",
-                                es: "Elige tu referencia",
-                              }),
-                            ],
-                          }),
-                          y.jsxs("span", {
-                            className: "font-mono text-[11px] text-muted",
-                            children: [
-                              _.length,
-                              " ",
-                              h({
-                                pt: "perfis",
-                                en: "profiles",
-                                es: "perfiles",
-                              }),
-                            ],
-                          }),
-                        ],
-                      }),
-                      y.jsx("p", {
-                        className: "mb-3 mt-1 text-sm text-muted",
-                        children: h({
-                          pt: "Deslize, encontre um estilo e faça do seu jeito.",
-                          en: "Swipe, find a style and make it yours.",
-                          es: "Desliza, encuentra un estilo y hazlo tuyo.",
-                        }),
-                      }),
-                      _.length > 0
-                        ? y.jsx(Ak, {
-                            players: _,
-                            selectedId: r?.id ?? null,
-                            onSelect: n.onSelect,
-                          })
-                        : y.jsx("ul", {
-                            "aria-label": "Sugestões de jogadores",
-                            children: y.jsx("li", {
-                              className:
-                                "rounded-md border border-dashed border-line p-4 text-sm text-muted",
-                              children: h({
-                                pt: "Nenhum jogador encontrado. Cadastre um em Dados → Jogadores, sem mexer no código.",
-                                en: "No player found. Add one under Data → Players, no coding needed.",
-                                es: "Ningún jugador encontrado. Añade uno en Datos → Jugadores, sin tocar el código.",
-                              }),
-                            }),
-                          }),
-                      n.onAddPlayer &&
-                        y.jsx(Uk, {
-                          query: m,
-                          localMatches: _.length,
-                          onSave: n.onAddPlayer,
-                          onImported: n.onSelect,
-                          onGoalkeeper: (C) => {
-                            (w({
-                              position: "GK",
-                              reference: C,
-                              nonce: Date.now(),
-                            }),
-                              v("scratch"));
-                          },
-                        }),
-                    ],
-                  }),
-                  y.jsx(Zk, { player: r }),
-                  y.jsx(Ih, {
-                    pack: i,
-                    level: l,
-                    step: "02",
-                    onLevel: n.onLevel,
-                  }),
-                  y.jsxs($e, {
-                    className:
-                      "flex w-full items-center justify-between px-5 text-base",
-                    disabled: !r || c,
-                    onClick: n.onGenerate,
-                    children: [
-                      y.jsx("span", {
-                        children: h(
-                          c
-                            ? {
-                                pt: "Calculando a melhor build…",
-                                en: "Calculating the best build…",
-                                es: "Calculando la mejor build…",
-                              }
-                            : r
-                              ? {
-                                  pt: `Usar ${k} como base`,
-                                  en: `Use ${k} as base`,
-                                  es: `Usar a ${k} como base`,
-                                }
-                              : {
-                                  pt: "Escolha um perfil para continuar",
-                                  en: "Pick a profile to continue",
-                                  es: "Elige un perfil para continuar",
-                                },
-                        ),
-                      }),
-                      y.jsx(gk, { size: 20 }),
-                    ],
-                  }),
-                  E,
-                ],
-              }),
-            y.jsxs("p", {
-              className: "px-1 text-center text-[11px] text-muted",
-              children: [
-                h({
-                  pt: "Companheiro não oficial de EA FC 27 Clubs.",
-                  en: "Unofficial EA FC 27 Clubs companion.",
-                  es: "Acompañante no oficial de EA FC 27 Clubs.",
-                }),
-                " ",
-                h({
-                  pt: "Base ativa",
-                  en: "Active rule set",
-                  es: "Base activa",
-                }),
-                ": ",
-                i.name,
-                ", v",
-                i.version,
-                i.provenance.status !== "official" &&
-                  h({
-                    pt: ", não oficial",
-                    en: ", unofficial",
-                    es: ", no oficial",
-                  }),
-                ".",
-              ],
-            }),
-          ],
-        });
-      }
       const gm = { left: "Canhoto", right: "Destro" };
       function Hb(n, e) {
         const i =
@@ -30359,11 +29467,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         const l = document.createElement("canvas");
         ((l.width = 1080), (l.height = 1350));
         const c = l.getContext("2d");
-        ((c.fillStyle = "#14161a"),
+        ((c.fillStyle = "#07152f"),
           c.fillRect(0, 0, 1080, 1350),
-          (c.fillStyle = "#1c1f25"),
+          (c.fillStyle = "#0d2149"),
           c.fillRect(40, 40, 1e3, 1270),
-          (c.strokeStyle = "#2c313b"),
+          (c.strokeStyle = "#1d3363"),
           (c.lineWidth = 2),
           c.strokeRect(40, 40, 1e3, 1270));
         const u = (w, _ = 400) => {
@@ -30373,7 +29481,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             ((c.fillStyle = T), (c.textAlign = k), c.fillText(w, _, E));
           };
         (u(30, 600),
-          h("FC 27 BUILD AI · PRO CLUBS", 80, 110, "#3ddc84"),
+          h("FC 27 BUILD AI · PRO CLUBS", 80, 110, "#7fb0ff"),
           u(64, 700),
           h(n.player.name, 80, 195),
           u(34),
@@ -30381,7 +29489,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             `${os(n.archetype)} · ${sn(n.position)} · Nível ${n.level}`,
             80,
             250,
-            "#9aa3b2",
+            "#b9c8e6",
           ));
         const m = [
           n.physical
@@ -30392,7 +29500,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         ]
           .filter(Boolean)
           .join("  ·  ");
-        (u(30), h(m, 80, 300, "#9aa3b2"));
+        (u(30), h(m, 80, 300, "#b9c8e6"));
         let p = 80;
         const g = 350;
         u(28, 600);
@@ -30400,11 +29508,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           const _ = os(w),
             E = c.measureText(_).width + 40;
           if (p + E > 1e3) break;
-          ((c.fillStyle = "rgba(61,220,132,.16)"),
+          ((c.fillStyle = "rgba(40,123,255,.28)"),
             c.beginPath(),
             c.roundRect(p, g, E, 52, 26),
             c.fill(),
-            h(_, p + 20, g + 36, "#3ddc84"),
+            h(_, p + 20, g + 36, "#7fb0ff"),
             (p += E + 14));
         }
         const v = n.attributes
@@ -30412,7 +29520,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           .sort((w, _) => _.final - w.final)
           .slice(0, 13);
         let S = 470;
-        (u(26, 600), h("ATRIBUTOS COM PONTOS", 80, S - 24, "#9aa3b2"));
+        (u(26, 600), h("ATRIBUTOS COM PONTOS", 80, S - 24, "#b9c8e6"));
         for (const w of v) {
           let _ = 30;
           for (u(_); c.measureText(w.name).width > 360 && _ > 20; )
@@ -30420,9 +29528,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           (h(w.name, 80, S + 28),
             u(30, 700),
             h(String(w.final), 1e3, S + 28, "#fff", "right"),
-            (c.fillStyle = "#2c313b"),
+            (c.fillStyle = "#1d3363"),
             c.fillRect(470, S + 8, 430, 20),
-            (c.fillStyle = "#3ddc84"),
+            (c.fillStyle = "#7fb0ff"),
             c.fillRect(470, S + 8, 430 * Math.min(1, w.final / 99), 20),
             (c.fillStyle = "rgba(255,255,255,.28)"),
             c.fillRect(470, S + 8, 430 * Math.min(1, w.start / 99), 20),
@@ -30436,13 +29544,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               : "Estimativa com dados da comunidade — não confirmada pela EA.",
             80,
             1250,
-            "#f0b429",
+            "#f6c453",
           ),
           h(
             `Pontuação ${Qo(n.scores.total, 0)} · gerado em ${new Date(n.createdAt).toLocaleDateString("pt-BR")}`,
             80,
             1284,
-            "#9aa3b2",
+            "#b9c8e6",
           ),
           l.toDataURL("image/png")
         );
@@ -30747,7 +29855,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                       $e,
                       {
                         variant: "ghost",
-                        className: "min-h-10! px-3!",
+                        className: "px-3!",
                         disabled: !i || r,
                         onClick: () => l(m.id),
                         children: [
@@ -31483,14 +30591,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                   children: [
                     y.jsx($e, {
                       variant: "ghost",
-                      className: "min-h-10! px-3!",
+                      className: "px-3!",
                       onClick: () => E((ie) => !ie),
                       children: _ ? "Concluir ajuste" : "Ajustar pontos à mão",
                     }),
                     e.tuned &&
                       y.jsx($e, {
                         variant: "ghost",
-                        className: "min-h-10! px-3!",
+                        className: "px-3!",
                         onClick: S,
                         children: "Voltar ao automático",
                       }),
@@ -31922,109 +31030,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         unvalidated: { label: "não validada", tone: "warn" },
         sample: { label: "amostra", tone: "danger" },
       };
-      function dO({
-        builds: n,
-        onOpen: e,
-        onDelete: i,
-        cloud: r,
-        onExport: l,
-        onImportData: c,
-      }) {
-        const { t: u } = Qn();
-        return y.jsxs("div", {
-          className: "space-y-3",
-          children: [
-            y.jsx(lO, { cloud: r }),
-            n.length === 0 &&
-              y.jsx(Xe, {
-                children: y.jsx("p", {
-                  className: "text-sm text-muted",
-                  children: u({
-                    pt: "Nenhuma build salva. Gere uma build e toque em “Salvar build”.",
-                    en: "No saved builds yet. Generate a build and tap “Save build”.",
-                    es: "Aún no hay builds guardadas. Genera una build y toca “Guardar build”.",
-                  }),
-                }),
-              }),
-            n.map((h) => {
-              const m = uO[h.validation.status];
-              return y.jsxs(
-                Xe,
-                {
-                  children: [
-                    y.jsxs("div", {
-                      className: "flex items-start justify-between gap-2",
-                      children: [
-                        y.jsxs("div", {
-                          className: "min-w-0",
-                          children: [
-                            y.jsxs("h3", {
-                              className: "truncate font-semibold",
-                              children: [
-                                h.player.name,
-                                " ",
-                                y.jsxs("span", {
-                                  className: "font-normal text-muted",
-                                  children: ["· ", nC(h)],
-                                }),
-                              ],
-                            }),
-                            y.jsxs("p", {
-                              className: "mt-0.5 text-xs text-muted",
-                              children: [
-                                h.archetype.namePt || h.archetype.name,
-                                " · ",
-                                sn(h.position),
-                                " · nível ",
-                                h.level,
-                                " · ",
-                                h.spent,
-                                "/",
-                                h.budget,
-                                " pts",
-                              ],
-                            }),
-                            y.jsxs("p", {
-                              className: "mt-0.5 text-[11px] text-muted",
-                              children: [
-                                new Date(h.createdAt).toLocaleString("pt-BR"),
-                                " · regras ",
-                                h.rulePackId,
-                                " v",
-                                h.rulePackVersion,
-                              ],
-                            }),
-                          ],
-                        }),
-                        y.jsx(Mn, { tone: m.tone, children: m.label }),
-                      ],
-                    }),
-                    y.jsxs("div", {
-                      className: "mt-3 flex flex-wrap gap-2",
-                      children: [
-                        y.jsx($e, {
-                          variant: "ghost",
-                          className: "min-h-10!",
-                          onClick: () => e(h),
-                          children: "Abrir",
-                        }),
-                        y.jsx($e, {
-                          variant: "danger",
-                          className: "min-h-10!",
-                          onClick: () => i(h.id),
-                          children: "Excluir",
-                        }),
-                      ],
-                    }),
-                  ],
-                },
-                `${h.id}-${h.createdAt}`,
-              );
-            }),
-            y.jsx(cO, { onExport: l, onImportData: c }),
-          ],
-        });
-      }
       const fO = {
           official: "accent",
           reference: "muted",
@@ -32628,7 +31633,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                             }),
                             y.jsx($e, {
                               variant: "danger",
-                              className: "min-h-9! px-3! text-xs!",
+                              className: "px-3! text-xs!",
                               onClick: () => n.onRemovePlayer(r.id),
                               children: "Remover",
                             }),
@@ -33130,7 +32135,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             y.jsxs(Xe, {
               children: [
                 y.jsx(ht, {
-                  hint: "Escolha a formação do clube e o app sugere um arquétipo e um jogador de inspiração para cada posição, evitando repetir o mesmo perfil em todo mundo. Goleiro: monte pela aba Do zero, na tela inicial.",
+                  hint: "Escolha a formação do clube e o app sugere um arquétipo e um jogador de inspiração para cada posição, evitando repetir o mesmo perfil em todo mundo. Goleiro: monte em Do Zero, no Início.",
                   children: "Time inteiro",
                 }),
                 y.jsxs("div", {
@@ -33214,7 +32219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                         }),
                         y.jsx($e, {
                           variant: "ghost",
-                          className: "min-h-10! px-3!",
+                          className: "px-3!",
                           disabled: r || !S,
                           onClick: () => S && c(S, v.archetypeId, v.position),
                           children: "Gerar",
@@ -33256,151 +32261,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           label: { pt: "Dados", en: "Data", es: "Datos" },
         },
       ];
-      function CO({ page: n, onChange: e, showData: i = !0 }) {
-        const { t: r } = Qn();
-        return y.jsx("nav", {
-          "aria-label": r({
-            pt: "Navegação principal",
-            en: "Main navigation",
-            es: "Navegación principal",
-          }),
-          className:
-            "nav-album fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur",
-          style: {
-            paddingBottom: "env(safe-area-inset-bottom, 0px)",
-            paddingLeft: "max(16px, env(safe-area-inset-left, 0px))",
-            paddingRight: "max(16px, env(safe-area-inset-right, 0px))",
-          },
-          children: y.jsx("ul", {
-            className: "mx-auto flex max-w-2xl",
-            children: xO
-              .filter((l) => i || l.id !== "settings")
-              .map(({ id: l, Icon: c, label: u }) => {
-                const h = n === l;
-                return y.jsxs(
-                  "li",
-                  {
-                    className: "relative flex-1",
-                    children: [
-                      h &&
-                        y.jsx("span", {
-                          "aria-hidden": !0,
-                          className: "absolute inset-x-6 top-0 h-0.5 bg-accent",
-                        }),
-                      y.jsxs("button", {
-                        type: "button",
-                        onClick: () => e(l),
-                        "aria-current": h ? "page" : void 0,
-                        className: `flex min-h-14 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${h ? "text-accent" : "text-muted hover:text-white"}`,
-                        children: [y.jsx(c, {}), r(u)],
-                      }),
-                    ],
-                  },
-                  l,
-                );
-              }),
-          }),
-        });
-      }
-      function kO() {
-        const n = ek(),
-          e = ik();
-        return (
-          Qn(),
-          y.jsxs("div", {
-            className: "mx-auto min-h-screen max-w-2xl pt-6 pb-28",
-            children: [
-              n.page !== "home" &&
-                y.jsxs("header", {
-                  className: "mb-4 flex items-center gap-2",
-                  children: [
-                    y.jsx("span", {
-                      "aria-hidden": !0,
-                      className: "h-4 w-1 bg-accent",
-                    }),
-                    y.jsx("h1", {
-                      className:
-                        "font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted",
-                      children: "FC 27 Build AI",
-                    }),
-                  ],
-                }),
-              y.jsxs("main", {
-                children: [
-                  n.page === "home" &&
-                    y.jsx(Kk, {
-                      players: n.players,
-                      pack: n.pack,
-                      selected: n.selected,
-                      level: n.level,
-                      busy: n.busy,
-                      error: n.error,
-                      onSelect: n.setSelected,
-                      onLevel: n.setLevel,
-                      onGenerate: n.generate,
-                      onPickBuild: n.pickBuild,
-                      onScratch: n.scratch,
-                      onAddPlayer: n.addPlayer,
-                    }),
-                  n.page === "result" &&
-                    y.jsx(oO, {
-                      playerSource: n.findPlayer(n.build?.player.id) ?? void 0,
-                      build: n.build,
-                      pack: n.pack,
-                      isSaved: n.isSaved,
-                      canRegenerate: n.canRegenerate,
-                      busy: n.busy,
-                      onSave: () => n.build && n.save(n.build),
-                      onPosition: n.changePosition,
-                      onHome: () => n.setPage("home"),
-                      onArchetype: n.changeArchetype,
-                      onLevel: n.changeLevel,
-                      onTune: n.tune,
-                      onResetTune: n.resetTune,
-                      tuneNote: n.tuneNote,
-                    }),
-                  n.page === "team" &&
-                    y.jsx(TO, {
-                      players: n.players,
-                      pack: n.pack,
-                      level: n.level,
-                      busy: n.busy,
-                      onLevel: n.setLevel,
-                      onBuild: n.pickBuild,
-                    }),
-                  n.page === "saved" &&
-                    y.jsx(dO, {
-                      builds: n.saved,
-                      onOpen: n.openSaved,
-                      onDelete: n.deleteSaved,
-                      cloud: n.cloud,
-                      onExport: n.exportData,
-                      onImportData: n.importData,
-                    }),
-                  n.page === "settings" &&
-                    e &&
-                    y.jsx(SO, {
-                      pack: n.pack,
-                      isSample: n.isSample,
-                      isDefault: n.isDefault,
-                      customPlayers: n.customPlayers,
-                      players: n.players,
-                      onExport: n.exportData,
-                      onImportData: n.importData,
-                      onImportPack: n.importPack,
-                      onResetPack: n.resetPack,
-                      onAddPlayer: n.addPlayer,
-                      onRemovePlayer: n.removePlayer,
-                    }),
-                ],
-              }),
-              y.jsx(CO, { page: n.page, onChange: n.setPage, showData: e }),
-            ],
-          })
-        );
-      }
+      const App = createApp({
+        React: Z,
+        useAppState: ek,
+        useIsAdmin: ik,
+        useI18n: Qn,
+        languages: BA,
+        normalize: Hc,
+        nationality: Pu,
+        positionLabel: sn,
+        positionGroup: PosK,
+        archetypeLabel: Wm,
+        traitNames: fm,
+        focusOptions: Q8,
+        playstyleSlots: G1,
+        recommend: X1,
+        pickByEra: (n, e) => F8(n, e),
+        PlayerBadge: zu,
+        OnlineSearch: Uk,
+        ScratchForm: Fk,
+        ResultScreen: oO,
+        TeamScreen: TO,
+        DataScreen: SO,
+        AccountCard: lO,
+        BackupCard: cO,
+        ErrorBox: Sk,
+      });
       U8.createRoot(document.getElementById("root")).render(
-        y.jsx(Z.StrictMode, { children: y.jsx(kO, {}) }),
+        y.jsx(Z.StrictMode, { children: y.jsx(App, {}) }),
       );
       const OO = Symbol.for("@supabase/supabase-js.traceContextExtractor");
       function jO() {
@@ -46041,7 +44929,7 @@ ${k}`;
             "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
             "Noto Color Emoji";
           --font-mono:
-            "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas,
+            ui-monospace, "SF Mono", Menlo, Consolas,
             monospace;
           --color-black: #000;
           --color-white: #fff;
@@ -46081,17 +44969,17 @@ ${k}`;
           --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
           --default-font-family: var(--font-sans);
           --default-mono-font-family: var(--font-mono);
-          --color-bg: #fbf6ea;
+          --color-bg: #f4f6fb;
           --color-card: #ffffff;
-          --color-card2: #f4ecda;
-          --color-line: #dccfb3;
-          --color-accent: #2343c9;
-          --color-accent-dim: #a9b5e6;
+          --color-card2: #f1f5fd;
+          --color-line: #dfe5f1;
+          --color-accent: #155eef;
+          --color-accent-dim: #b5ccfb;
           --color-warn: #8a4f06;
           --color-danger: #c62828;
-          --color-muted: #5f584b;
+          --color-muted: #56627a;
           --font-display:
-            "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+            Archivo, "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
         }
       }
       @layer base {
@@ -46830,7 +45718,7 @@ ${k}`;
           border-color: var(--color-accent);
         }
         .border-accent\/40 {
-          border-color: #2343c966;
+          border-color: #155eef66;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-accent\/40 {
@@ -46842,7 +45730,7 @@ ${k}`;
           }
         }
         .border-accent\/70 {
-          border-color: #2343c9b3;
+          border-color: #155eefb3;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-accent\/70 {
@@ -46926,7 +45814,7 @@ ${k}`;
           background-color: var(--color-accent);
         }
         .bg-accent\/10 {
-          background-color: #2343c91a;
+          background-color: #155eef1a;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-accent\/10 {
@@ -46938,7 +45826,7 @@ ${k}`;
           }
         }
         .bg-accent\/15 {
-          background-color: #2343c926;
+          background-color: #155eef26;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-accent\/15 {
@@ -47429,7 +46317,7 @@ ${k}`;
         }
         @media (hover: hover) {
           .hover\:border-accent\/50:hover {
-            border-color: #2343c980;
+            border-color: #155eef80;
           }
           @supports (color: color-mix(in lab, red, red)) {
             .hover\:border-accent\/50:hover {
@@ -47441,7 +46329,7 @@ ${k}`;
             }
           }
           .hover\:border-accent\/60:hover {
-            border-color: #2343c999;
+            border-color: #155eef99;
           }
           @supports (color: color-mix(in lab, red, red)) {
             .hover\:border-accent\/60:hover {
@@ -47538,10 +46426,10 @@ ${k}`;
       }
       body {
         background: var(--color-bg);
-        color: #17140f;
+        color: #0b1936;
         -webkit-tap-highlight-color: transparent;
         font-family:
-          "Bricolage Grotesque",
+          Archivo,
           ui-sans-serif,
           system-ui,
           -apple-system,
@@ -47585,127 +46473,6 @@ ${k}`;
       }
       .snap-row > li {
         scroll-snap-align: center;
-      }
-      /* Album theme: utilities written for the old dark UI, remapped for paper. */
-      :root {
-        --ink: #17140f;
-        --pos-gk: #f2b705;
-        --pos-def: #0e8fa8;
-        --pos-mid: #1e8c4e;
-        --pos-att: #d7263d;
-      }
-      .text-white,
-      .hover\:text-white:hover {
-        color: var(--ink);
-      }
-      .text-white\/80 {
-        color: color-mix(in oklab, var(--ink) 80%, transparent);
-      }
-      .text-white\/70 {
-        color: color-mix(in oklab, var(--ink) 70%, transparent);
-      }
-      .bg-white\/25 {
-        background-color: color-mix(in oklab, var(--ink) 14%, transparent);
-      }
-      .text-black {
-        color: #fff;
-      }
-      .disabled\:text-black\/50:disabled {
-        color: var(--ink);
-      }
-      ::selection {
-        background: #2343c933;
-      }
-      /* Album stickers */
-      body {
-        background-color: var(--color-bg);
-        background-image: radial-gradient(#e6dcc4 1px, transparent 1px);
-        background-size: 18px 18px;
-      }
-      .sticker {
-        border: 2px solid var(--ink);
-        box-shadow: 4px 4px 0 var(--ink);
-      }
-      .pos-gk { --pc: var(--pos-gk); --pc-ink: var(--ink); }
-      .pos-def { --pc: var(--pos-def); --pc-ink: #fff; }
-      .pos-mid { --pc: var(--pos-mid); --pc-ink: #fff; }
-      .pos-att { --pc: var(--pos-att); --pc-ink: #fff; }
-      .pos-none { --pc: var(--color-line); --pc-ink: var(--ink); }
-      /* Room for the selected outline and shadow inside the scroll container. */
-      .snap-row {
-        padding-block: 12px;
-      }
-      .sticker-card {
-        border: 2px solid var(--ink);
-        background: linear-gradient(var(--pc) 0 46%, #fff 46%);
-        box-shadow: 3px 3px 0 var(--ink);
-        transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
-      }
-      .sticker-card[aria-pressed="true"] {
-        border-color: var(--ink);
-        transform: translate(-2px, -2px) rotate(-1deg);
-        box-shadow: 6px 6px 0 var(--ink);
-        outline: 3px solid var(--color-accent);
-        outline-offset: 3px;
-      }
-      .sticker-card .pos-label,
-      .sticker-card .pos-label ~ .text-accent {
-        color: var(--pc-ink);
-      }
-      .sticker-row {
-        border: 2px solid var(--ink);
-        border-left: 10px solid var(--pc);
-        background: #fff;
-      }
-      .pos-badge {
-        background: var(--pc);
-        color: var(--pc-ink);
-        border: 2px solid var(--ink);
-      }
-      .sticker-row.border-accent {
-        box-shadow: 4px 4px 0 var(--ink);
-      }
-      .btn-ink {
-        border: 2px solid var(--ink);
-        border-radius: 999px;
-        color: #fff;
-        box-shadow: 3px 3px 0 var(--ink);
-        transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
-      }
-      .btn-ink:disabled {
-        color: var(--ink);
-        box-shadow: none;
-      }
-      .btn-ink:active:not(:disabled) {
-        transform: translate(3px, 3px);
-        box-shadow: none;
-      }
-      .btn-ghost {
-        border: 2px solid var(--ink);
-        border-radius: 999px;
-        background: #fff;
-      }
-      .nav-album {
-        background: #fff;
-        border-top: 2px solid var(--ink);
-      }
-      .nav-album [aria-current="page"] {
-        color: var(--color-accent);
-        font-weight: 700;
-      }
-      .album-title mark {
-        background: linear-gradient(transparent 58%, var(--pos-gk) 58% 92%, transparent 92%);
-        color: inherit;
-        padding-inline: 0.06em;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .sticker-card[aria-pressed="true"] {
-          transform: none;
-        }
-      }
-      :focus-visible {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 2px;
       }
       @property --tw-translate-x {
         syntax: "*";
@@ -47948,6 +46715,7 @@ ${k}`;
         initial-value: 0 0 #0000;
       }
     </style>
+    <link rel="stylesheet" href="/ui/app.css" />
   </head>
   <body>
     <div id="root"></div>
