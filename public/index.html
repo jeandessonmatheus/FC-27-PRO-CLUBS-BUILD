@@ -6,12 +6,12 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0d0f0e" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbf6ea" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     />
     <title>FC 27 Build AI</title>
     <script type="module" crossorigin>
@@ -15004,6 +15004,10 @@ Error generating stack: ` +
           ),
         x_ = (n) =>
           n === "LW" || n === "RW" ? "W" : n === "LB" || n === "RB" ? "FB" : n,
+        PosK = (n) =>
+          ({ GK: "gk", CB: "def", FB: "def", CDM: "mid", CM: "mid", CAM: "mid" })[
+            x_(n)
+          ] ?? (n ? "att" : "none"),
         q8 = [
           [
             "ronaldo-nazario",
@@ -28300,7 +28304,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       function Xe({ children: n, className: e = "" }) {
         return y.jsx("section", {
-          className: `rise rounded-lg border border-line bg-card p-4 ${e}`,
+          className: `rise sticker rounded-lg border border-line bg-card p-4 ${e}`,
           children: n,
         });
       }
@@ -28335,9 +28339,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       const wk = {
         primary:
-          "bg-accent text-black hover:brightness-110 disabled:bg-accent-dim disabled:text-black/50",
+          "btn-ink bg-accent text-black hover:brightness-110 disabled:bg-accent-dim disabled:text-black/50",
         ghost:
-          "border border-line bg-card2 text-white hover:border-accent/60 disabled:opacity-40",
+          "btn-ghost border border-line bg-card2 text-white hover:border-accent/60 disabled:opacity-40",
         danger:
           "border border-danger/50 bg-danger/10 text-danger hover:bg-danger/20",
       };
@@ -28538,13 +28542,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                           (u(E), p(E));
                         },
                         "aria-pressed": w,
-                        className: `relative flex h-44 w-full flex-col justify-between rounded-lg border p-4 text-left transition-colors ${w ? "border-accent bg-card2" : "border-line bg-card opacity-70 hover:opacity-100"}`,
+                        className: `sticker-card pos-${PosK(S.positions[0])} relative flex h-44 w-full flex-col justify-between rounded-lg border p-4 text-left transition-colors ${w ? "border-accent bg-card2" : "border-line bg-card opacity-70 hover:opacity-100"}`,
                         children: [
                           y.jsxs("span", {
                             className: "flex items-start justify-between",
                             children: [
                               y.jsx("span", {
-                                className: `font-display text-5xl font-black leading-none tracking-tight ${w ? "text-accent" : "text-white/70"}`,
+                                className: `pos-label font-display text-5xl font-black leading-none tracking-tight ${w ? "text-accent" : "text-white/70"}`,
                                 children: S.positions[0]
                                   ? sn(S.positions[0])
                                   : "—",
@@ -29417,7 +29421,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                       y.jsxs(
                         "li",
                         {
-                          className: `rounded-md border p-3 ${j === 0 ? "border-accent bg-accent/10" : "border-line bg-card2"}`,
+                          className: `sticker-row pos-${PosK(C.player.positions[0])} rounded-md border p-3 ${j === 0 ? "border-accent bg-accent/10" : "border-line bg-card2"}`,
                           children: [
                             y.jsxs("div", {
                               className:
@@ -30043,11 +30047,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               children: [
                 y.jsxs("h1", {
                   className:
-                    "font-display text-[2.6rem] font-black leading-[0.95] tracking-tight",
+                    "album-title font-display text-[2.6rem] font-black leading-[0.95] tracking-tight",
                   children: [
                     h({ pt: "Monte", en: "Build", es: "Monta" }),
                     y.jsx("br", {}),
-                    h({ pt: "seu Pro.", en: "your Pro.", es: "tu Pro." }),
+                    y.jsx("mark", {
+                      children: h({ pt: "seu Pro.", en: "your Pro.", es: "tu Pro." }),
+                    }),
                   ],
                 }),
                 y.jsx("div", {
@@ -33181,12 +33187,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                   return y.jsxs(
                     "li",
                     {
-                      className:
-                        "flex items-center gap-3 rounded-md border border-line bg-card2 p-3",
+                      className: `sticker-row pos-${PosK(v.position)} flex items-center gap-3 rounded-md border border-line bg-card2 p-3`,
                       children: [
                         y.jsx("span", {
                           className:
-                            "grid size-10 shrink-0 place-items-center rounded-lg bg-accent/15 text-sm font-bold text-accent",
+                            "pos-badge grid size-10 shrink-0 place-items-center rounded-lg bg-accent/15 text-sm font-bold text-accent",
                           children: sn(v.position),
                         }),
                         y.jsxs("span", {
@@ -33260,7 +33265,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             es: "Navegación principal",
           }),
           className:
-            "fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur",
+            "nav-album fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur",
           style: {
             paddingBottom: "env(safe-area-inset-bottom, 0px)",
             paddingLeft: "max(16px, env(safe-area-inset-left, 0px))",
@@ -46067,26 +46072,26 @@ ${k}`;
           --tracking-wide: 0.025em;
           --leading-tight: 1.25;
           --leading-relaxed: 1.625;
-          --radius-md: 0.375rem;
-          --radius-lg: 0.5rem;
-          --radius-xl: 0.75rem;
-          --radius-2xl: 1rem;
+          --radius-md: 0.625rem;
+          --radius-lg: 0.875rem;
+          --radius-xl: 1.125rem;
+          --radius-2xl: 1.375rem;
           --ease-out: cubic-bezier(0, 0, 0.2, 1);
           --default-transition-duration: 0.15s;
           --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
           --default-font-family: var(--font-sans);
           --default-mono-font-family: var(--font-mono);
-          --color-bg: #0d0f0e;
-          --color-card: #151816;
-          --color-card2: #1b1f1c;
-          --color-line: #2a2f2b;
-          --color-accent: #c6f26a;
-          --color-accent-dim: #4d5f26;
-          --color-warn: #f0b429;
-          --color-danger: #ff6b6b;
-          --color-muted: #8d958e;
+          --color-bg: #fbf6ea;
+          --color-card: #ffffff;
+          --color-card2: #f4ecda;
+          --color-line: #dccfb3;
+          --color-accent: #2343c9;
+          --color-accent-dim: #a9b5e6;
+          --color-warn: #8a4f06;
+          --color-danger: #c62828;
+          --color-muted: #5f584b;
           --font-display:
-            "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+            "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
         }
       }
       @layer base {
@@ -46768,7 +46773,7 @@ ${k}`;
           border-color: var(--color-line);
         }
         :where(.divide-line\/60 > :not(:last-child)) {
-          border-color: #2a2f2b99;
+          border-color: #dccfb399;
         }
         @supports (color: color-mix(in lab, red, red)) {
           :where(.divide-line\/60 > :not(:last-child)) {
@@ -46825,7 +46830,7 @@ ${k}`;
           border-color: var(--color-accent);
         }
         .border-accent\/40 {
-          border-color: #c6f26a66;
+          border-color: #2343c966;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-accent\/40 {
@@ -46837,7 +46842,7 @@ ${k}`;
           }
         }
         .border-accent\/70 {
-          border-color: #c6f26ab3;
+          border-color: #2343c9b3;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-accent\/70 {
@@ -46852,7 +46857,7 @@ ${k}`;
           border-color: var(--color-danger);
         }
         .border-danger\/40 {
-          border-color: #ff6b6b66;
+          border-color: #c6282866;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-danger\/40 {
@@ -46864,7 +46869,7 @@ ${k}`;
           }
         }
         .border-danger\/50 {
-          border-color: #ff6b6b80;
+          border-color: #c6282880;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-danger\/50 {
@@ -46879,7 +46884,7 @@ ${k}`;
           border-color: var(--color-line);
         }
         .border-line\/60 {
-          border-color: #2a2f2b99;
+          border-color: #dccfb399;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-line\/60 {
@@ -46894,7 +46899,7 @@ ${k}`;
           border-color: var(--color-warn);
         }
         .border-warn\/40 {
-          border-color: #f0b42966;
+          border-color: #8a4f0666;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-warn\/40 {
@@ -46906,7 +46911,7 @@ ${k}`;
           }
         }
         .border-warn\/50 {
-          border-color: #f0b42980;
+          border-color: #8a4f0680;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .border-warn\/50 {
@@ -46921,7 +46926,7 @@ ${k}`;
           background-color: var(--color-accent);
         }
         .bg-accent\/10 {
-          background-color: #c6f26a1a;
+          background-color: #2343c91a;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-accent\/10 {
@@ -46933,7 +46938,7 @@ ${k}`;
           }
         }
         .bg-accent\/15 {
-          background-color: #c6f26a26;
+          background-color: #2343c926;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-accent\/15 {
@@ -46948,7 +46953,7 @@ ${k}`;
           background-color: var(--color-bg);
         }
         .bg-bg\/95 {
-          background-color: #0d0f0ef2;
+          background-color: #fbf6eaf2;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-bg\/95 {
@@ -46969,7 +46974,7 @@ ${k}`;
           background-color: var(--color-danger);
         }
         .bg-danger\/10 {
-          background-color: #ff6b6b1a;
+          background-color: #c628281a;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-danger\/10 {
@@ -46981,7 +46986,7 @@ ${k}`;
           }
         }
         .bg-danger\/15 {
-          background-color: #ff6b6b26;
+          background-color: #c6282826;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-danger\/15 {
@@ -47002,7 +47007,7 @@ ${k}`;
           background-color: var(--color-warn);
         }
         .bg-warn\/10 {
-          background-color: #f0b4291a;
+          background-color: #8a4f061a;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-warn\/10 {
@@ -47014,7 +47019,7 @@ ${k}`;
           }
         }
         .bg-warn\/15 {
-          background-color: #f0b42926;
+          background-color: #8a4f0626;
         }
         @supports (color: color-mix(in lab, red, red)) {
           .bg-warn\/15 {
@@ -47424,7 +47429,7 @@ ${k}`;
         }
         @media (hover: hover) {
           .hover\:border-accent\/50:hover {
-            border-color: #c6f26a80;
+            border-color: #2343c980;
           }
           @supports (color: color-mix(in lab, red, red)) {
             .hover\:border-accent\/50:hover {
@@ -47436,7 +47441,7 @@ ${k}`;
             }
           }
           .hover\:border-accent\/60:hover {
-            border-color: #c6f26a99;
+            border-color: #2343c999;
           }
           @supports (color: color-mix(in lab, red, red)) {
             .hover\:border-accent\/60:hover {
@@ -47448,7 +47453,7 @@ ${k}`;
             }
           }
           .hover\:bg-danger\/20:hover {
-            background-color: #ff6b6b33;
+            background-color: #c6282833;
           }
           @supports (color: color-mix(in lab, red, red)) {
             .hover\:bg-danger\/20:hover {
@@ -47525,7 +47530,7 @@ ${k}`;
         min-height: 100%;
       }
       :root {
-        color-scheme: dark;
+        color-scheme: light;
       }
       #root {
         padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -47533,10 +47538,10 @@ ${k}`;
       }
       body {
         background: var(--color-bg);
-        color: #ecefe9;
+        color: #17140f;
         -webkit-tap-highlight-color: transparent;
         font-family:
-          Archivo,
+          "Bricolage Grotesque",
           ui-sans-serif,
           system-ui,
           -apple-system,
@@ -47580,6 +47585,123 @@ ${k}`;
       }
       .snap-row > li {
         scroll-snap-align: center;
+      }
+      /* Album theme: utilities written for the old dark UI, remapped for paper. */
+      :root {
+        --ink: #17140f;
+        --pos-gk: #f2b705;
+        --pos-def: #0e8fa8;
+        --pos-mid: #1e8c4e;
+        --pos-att: #d7263d;
+      }
+      .text-white,
+      .hover\:text-white:hover {
+        color: var(--ink);
+      }
+      .text-white\/80 {
+        color: color-mix(in oklab, var(--ink) 80%, transparent);
+      }
+      .text-white\/70 {
+        color: color-mix(in oklab, var(--ink) 70%, transparent);
+      }
+      .bg-white\/25 {
+        background-color: color-mix(in oklab, var(--ink) 14%, transparent);
+      }
+      .text-black {
+        color: #fff;
+      }
+      .disabled\:text-black\/50:disabled {
+        color: var(--ink);
+      }
+      ::selection {
+        background: #2343c933;
+      }
+      /* Album stickers */
+      body {
+        background-color: var(--color-bg);
+        background-image: radial-gradient(#e6dcc4 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+      .sticker {
+        border: 2px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .pos-gk { --pc: var(--pos-gk); --pc-ink: var(--ink); }
+      .pos-def { --pc: var(--pos-def); --pc-ink: #fff; }
+      .pos-mid { --pc: var(--pos-mid); --pc-ink: #fff; }
+      .pos-att { --pc: var(--pos-att); --pc-ink: #fff; }
+      .pos-none { --pc: var(--color-line); --pc-ink: var(--ink); }
+      /* Room for the selected outline and shadow inside the scroll container. */
+      .snap-row {
+        padding-block: 12px;
+      }
+      .sticker-card {
+        border: 2px solid var(--ink);
+        background: linear-gradient(var(--pc) 0 46%, #fff 46%);
+        box-shadow: 3px 3px 0 var(--ink);
+        transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+      }
+      .sticker-card[aria-pressed="true"] {
+        border-color: var(--ink);
+        transform: translate(-2px, -2px) rotate(-1deg);
+        box-shadow: 6px 6px 0 var(--ink);
+        outline: 3px solid var(--color-accent);
+        outline-offset: 3px;
+      }
+      .sticker-card .pos-label,
+      .sticker-card .pos-label ~ .text-accent {
+        color: var(--pc-ink);
+      }
+      .sticker-row {
+        border: 2px solid var(--ink);
+        border-left: 10px solid var(--pc);
+        background: #fff;
+      }
+      .pos-badge {
+        background: var(--pc);
+        color: var(--pc-ink);
+        border: 2px solid var(--ink);
+      }
+      .sticker-row.border-accent {
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      .btn-ink {
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        color: #fff;
+        box-shadow: 3px 3px 0 var(--ink);
+        transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+      }
+      .btn-ink:disabled {
+        color: var(--ink);
+        box-shadow: none;
+      }
+      .btn-ink:active:not(:disabled) {
+        transform: translate(3px, 3px);
+        box-shadow: none;
+      }
+      .btn-ghost {
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: #fff;
+      }
+      .nav-album {
+        background: #fff;
+        border-top: 2px solid var(--ink);
+      }
+      .nav-album [aria-current="page"] {
+        color: var(--color-accent);
+        font-weight: 700;
+      }
+      .album-title mark {
+        background: linear-gradient(transparent 58%, var(--pos-gk) 58% 92%, transparent 92%);
+        color: inherit;
+        padding-inline: 0.06em;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sticker-card[aria-pressed="true"] {
+          transform: none;
+        }
       }
       :focus-visible {
         outline: 2px solid var(--color-accent);
