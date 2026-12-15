@@ -1679,6 +1679,13 @@ button:disabled {
   }
 }
 
+/* Three frames do not fit beside the title here. */
+@media (min-width: 640px) and (max-width: 767px) {
+  .lineup span:not(:nth-child(2)) {
+    display: none;
+  }
+}
+
 /* ---------- Desktop ---------- */
 @media (min-width: 1024px) {
   .only-mobile,
@@ -1816,7 +1823,7 @@ button:disabled {
     gap: 14px;
   }
   .lineup span {
-    width: clamp(128px, 13vw, 200px);
+    width: clamp(100px, 21vw - 115px, 200px);
     height: 250px;
     border-radius: 20px;
   }
